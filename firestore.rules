@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  /*
+   * Cloud Firestore security rules to protect the StreamFlix app.
+   *
+   * These rules demonstrate a role‑based access model using Firebase
+   * Authentication custom claims. When a user logs in, any custom
+   * claims (e.g. `{ admin: true }`) that you set via the Firebase
+   * Admin SDK are propagated to their ID token. In your rules you
+   * access those claims via `request.auth.token.admin` to allow or
+   * deny operations. The Firebase documentation shows an example of
+   * checking a custom `admin` claim to grant write access while still
+   * allowing reads to everyone【212469808984573†L1601-L1608】.
+   */
+  match /databases/{database}/documents {
+    /**
+     * Metadata for each video/series. Documents in the `videos` collection
+     * contain information such as title, description, thumbnails and
+     * playback URLs. Any user can read this metadata, but only an
+     * authenticated user with the `admin` claim may create, update or
+     * delete a video document【212469808984573†L1601-L1608】.
+     */
+    match /videos/{videoId} {
+      // Everyone can read video metadata
+      allow read: true;
+      // Only admin users can write video metadata
+      allow write: if request.auth != null && request.auth.token.admin == true;
+    }
+
+    /**
+     * Watchlist documents link a user to a video they have saved for
+     * later. Users may read and write their own watchlist entries
+     * by matching `request.auth.uid` against the `userId` stored on
+     * the document. Only the owner of the watchlist entry can read
+     * or modify it. If the document does not exist yet, use
+     * `request.resource.data.userId` for validation on create.
+     */
+    match /watchlist/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+
+    /**
+     * Viewing history documents track a user's progress through a video.
+     * Similar to watchlist entries, users can read and update their own
+     * history documents. Creation of history documents must ensure
+     * the authenticated user's UID matches the `userId` field being
+     * written.
+     */
+    match /viewingHistory/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+
+    /**
+     * Fallback rule: denies any write access to other collections.
+     * Read access is allowed by default to other collections (e.g. the
+     * app may include public data elsewhere) but writes must be
+     * explicitly defined above. This is a conservative default.
+     */
+    match /{document=**} {
+      allow read: true;
+      allow write: if false;
+    }
+  }
+}

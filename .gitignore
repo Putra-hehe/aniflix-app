@@ -1,0 +1,29 @@
+# Node and build artifacts
+node_modules/
+dist/
+
+# Editor directories and files
+.vscode/
+.idea/
+
+# Environment variables
+.env
+.env.*
+
+# Miscellaneous
+*.log
+*.cache
+.DS_Store
+
+# Firebase Admin service account credentials should never be committed.
+# If you generate a service account JSON file for assigning admin roles via
+# the provided scripts (see `README.md`), make sure it is named
+# `service-account.json` or ends in `.service-account.json` and is ignored.
+service-account.json
+*.service-account.json
+
+# Local scripts used for administrative tasks (e.g. assigning admin claims)
+# should not be pushed to the repository. These scripts may contain
+# sensitive references to service account files or other private data.
+# By default we ignore any files placed in the `scripts/` directory.
+scripts/

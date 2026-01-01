@@ -1,0 +1,38 @@
+rules_version = '2';
+service firebase.storage {
+  /*
+   * Cloud Storage security rules for the StreamFlix app.
+   *
+   * These rules leverage Firebase Authentication custom claims to
+   * implement role‑based access control. Specifically, we expose a
+   * folder `videos/` where movie and episode files are stored. Only
+   * users with an `admin` claim can upload or delete files in this
+   * folder. All users may read (download) the files. This pattern
+   * follows the Firebase documentation on using custom claims for
+   * write access control in Cloud Storage【212469808984573†L1631-L1638】.
+   */
+  match /b/{bucket}/o {
+    /**
+     * Video files for streaming. Files uploaded here should be stored
+     * under the `videos/` prefix. Only admin users are allowed to
+     * write (upload/delete). Everyone can read them. Optionally you
+     * could restrict reads to authenticated users by checking
+     * `request.auth != null`.
+     */
+    match /videos/{videoFile} {
+      allow read: true;
+      allow write: if request.auth != null && request.auth.token.admin == true;
+    }
+
+    /**
+     * Default catch‑all rule: disallow writes to any other path. Reads
+     * are allowed globally for content such as static assets. You
+     * should adjust this section if your app requires more granular
+     * control over other folders.
+     */
+    match /{allPaths=**} {
+      allow read: true;
+      allow write: if false;
+    }
+  }
+}
